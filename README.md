@@ -1,6 +1,7 @@
 # comedi.nersc.no
 
-Static website of the COMEDI project. Plain HTML, CSS and JavaScript, no build step.
+Static website of the COMEDI project. Plain HTML, CSS and JavaScript, with no frameworks and no
+dependencies. The pages are compiled from `data/` by `compile.py` (Python 3) — see *Compiling the pages*.
 
 ## Adding a news item or a project output
 
