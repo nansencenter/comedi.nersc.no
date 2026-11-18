@@ -22,6 +22,32 @@ dependencies. The pages are compiled from `data/` by `compile.py` (Python 3) —
    `compile.py` sorts the list by date and writes the entries into the pages: the news and outputs pages list
    every entry, the home page shows the three newest news items, and "Read more" opens `news/<folder>.html`.
 
+## Updating the work progress
+
+The work progress table is built from `data/progress.csv`. One row per task, i.e. one innovation in one MFC
+with one data assimilation system:
+
+    innovation,mfc,software,kind,interface,source,demo,status,demo_done,note
+
+Day to day only two columns change:
+
+* `status` — `planned`, `progress` or `done`. `in progress` and `ongoing` also count as `progress`;
+  `finished`, `complete` and `completed` count as `done`; an empty cell counts as `planned`.
+  `via <something>` means the task follows the status of the interface named in its `interface` column,
+  so it is updated in `data/interfaces.csv` instead of here.
+* `demo_done` — `yes` or `no`, whether the demonstration has been run.
+
+`data/interfaces.csv` holds one row per shared interface (`interface,status,note`) with the same status
+values. Every `via` task in `progress.csv` follows the interface listed there, which is why those cells
+change colour on their own when an interface is finished.
+
+The grid itself — which innovations are rows, which MFCs and software are columns — lives in
+`data/innovations.json` and only changes when the work plan does.
+
+Edit the CSV, then commit (see below): the pages are rebuilt at commit time, so the new status is in the
+HTML that visitors get. Nothing is read from the CSV in the browser. The "last updated" date under the
+table is the date of the last commit touching `data/progress.csv`.
+
 ## Compiling the pages
 
 The pages are plain HTML that visitors get complete, with nothing fetched in the browser. `compile.py` (Python 3,
