@@ -5,12 +5,13 @@ The content lives in `data/`, and `compile.py` (Python 3) writes it into the pag
 
 ## Set up your clone
 
-Once, after cloning:
-
+    git clone git@github.com:nansencenter/comedi.nersc.no.git
+    cd comedi.nersc.no
     git config core.hooksPath .githooks
 
-The pages are then rebuilt every time you commit, so you never have to run a build yourself.
-Everything below ends with a commit.
+That last line only has to be run once. The pages are then rebuilt every time you commit, so you never have
+to run a build yourself. Everything below ends with a commit, and *Sending your changes* at the end says how
+to get those commits onto the website.
 
 ## Updating the work progress
 
@@ -46,6 +47,23 @@ Edit the HTML by hand, except the regions between `<!-- build:NAME -->` and `<!-
 `compile.py` writes.
 
 To preview, run `python3 -m http.server` in the repo and open <http://localhost:8000>.
+
+## Sending your changes
+
+Committing only changes your own copy of the site. To get your change published:
+
+    git push
+
+Then open a pull request on GitHub: go to the repository, click **Contribute → Open pull request**, and say
+in a line what you changed. I review it, merge it, and update the live site.
+
+If `git push` is refused, you do not have write access to the repository. Click **Fork** on GitHub, point
+your clone at the fork and push there instead:
+
+    git remote set-url origin git@github.com:<your-username>/comedi.nersc.no.git
+    git push
+
+then open the pull request from your fork. Or simply email me the change and I will make it.
 
 ## Contact
 
