@@ -9,7 +9,8 @@ Fills the regions between <!-- build:NAME --> and <!-- /build:NAME --> in the pa
   index.html                the three newest news items, the innovation task count, the work package months
   workprogress.html         the innovation table and its summary, from data/innovations.json,
                             data/progress.csv and data/interfaces.csv
-and writes one page per entry, news/<folder>.html and outputs/<folder>.html.
+and writes one page per entry, news/<folder>.html and outputs/<folder>.html (an entry whose folder holds a
+PDF links to the PDF instead).
 """
 import csv, html, json, re, subprocess, sys
 from pathlib import Path
@@ -73,8 +74,11 @@ def entries(section):
         p = m[1].split('-')
         nice = p[0] if len(p) == 1 else ((str(int(p[2])) + ' ') if len(p) > 2 else '') + MONTHS[int(p[1]) - 1] + ' ' + p[0]
         h1 = re.search(r'<h1\b[^>]*>(.*?)</h1>', src, re.S)
+        # a PDF in the folder (e.g. a deliverable) is what the entry links to, in place of an article page
+        pdf = sorted((ROOT / 'data' / section / slug).glob('*.pdf'))
         out.append(dict(section=section, slug=slug, date=m[1], nice=nice, src=src.strip(),
-                        url='%s/%s.html' % (section, slug), title=h1[1].strip() if h1 else slug))
+                        url='data/%s/%s/%s' % (section, slug, pdf[0].name) if pdf else '%s/%s.html' % (section, slug),
+                        pdf=bool(pdf), title=h1[1].strip() if h1 else slug))
     return sorted(out, key=lambda e: e['date'], reverse=True)
 
 
@@ -115,10 +119,12 @@ def entry_html(e, chars):
     for i, img in enumerate(shown):
         tag = '<img src="%s" alt="%s" loading="lazy">' % (esc(attr(img, 'src')), esc(attr(img, 'alt')))
         pics += '<div class="more">%s<span>+%d</span></div>' % (tag, extra) if extra and i == len(shown) - 1 else tag
+    if e['pdf']:
+        more = True
     title = '<a href="%s">%s</a>' % (e['url'], e['title']) if more else e['title']
     return ('<li id="%s"%s><div><time datetime="%s">%s</time><h3>%s</h3>%s%s</div>%s</li>' % (
         e['slug'], ' class="has-pics"' if shown else '', e['date'], e['nice'], title, pv,
-        '<a class="read-more" href="%s">Read more</a>' % e['url'] if more else '',
+        '<a class="read-more" href="%s">%s</a>' % (e['url'], 'Download (PDF)' if e['pdf'] else 'Read more') if more else '',
         '<div class="entry-pics n%d">%s</div>' % (len(shown), pics) if shown else ''))
 
 
@@ -340,8 +346,9 @@ def main():
     for section, items in (('news', news), ('outputs', outputs)):
         keep = set()
         for e in items:
-            write(e['url'], article_page(e, pages[SECTIONS[section][0]]))
-            keep.add(e['url'])
+            if not e['pdf']:
+                write(e['url'], article_page(e, pages[SECTIONS[section][0]]))
+                keep.add(e['url'])
         for old in (ROOT / section).glob('*.html'):   # entries taken off the list
             if '%s/%s' % (section, old.name) not in keep:
                 old.unlink()
